@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { CAPTION_BUFFER_LIMIT, CAPTION_WORD_LIMIT, extractWakeCommand, isCaptionComplete, trimCaptionBuffer } from "../captions";
+import {
+  CAPTION_BUFFER_LIMIT,
+  CAPTION_WORD_LIMIT,
+  extractWakeCommand,
+  isCaptionComplete,
+  trimCaptionBuffer,
+} from "../captions";
 
 describe("caption command capture", () => {
   it("requires an explicit wake phrase", () => {

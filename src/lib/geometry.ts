@@ -7,9 +7,7 @@ export function clamp01(value: number) {
   return Math.min(1, Math.max(0, value));
 }
 
-export function normalizeGeometry(
-  geometry: Pick<Tile, "x" | "y" | "width" | "height">,
-) {
+export function normalizeGeometry(geometry: Pick<Tile, "x" | "y" | "width" | "height">) {
   const width = Math.min(1, Math.max(MIN_TILE_WIDTH, geometry.width));
   const height = Math.min(1, Math.max(MIN_TILE_HEIGHT, geometry.height));
   return {

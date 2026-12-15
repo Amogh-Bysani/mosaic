@@ -108,16 +108,16 @@ This is a custom Zoom Video SDK application, **not** an extension inside an ordi
 
 ## Feature truth table
 
-| Capability | Guided Demo | Live path |
-| --- | --- | --- |
-| Original business and engineering sources | Complete, labeled sample | Not applicable |
-| Drag, resize, focus, restore, minimize, reopen, reset, undo | Complete | Canvas integration pending |
-| Personal/Shared layout isolation and host publication | Local event model complete | Realtime transport pending |
-| Typed Copilot and deterministic fallback | Complete | Complete when route is reachable |
-| GPT‑5.6 structured proposals | Optional | Optional with API key |
-| “Hey Mosaic” | Guided finalized-caption simulation | Live transcription pending |
-| Zoom token generation | Not required | Complete with credentials |
-| Real screen sharing | Not claimed | Isolated spike; manual credentialed test required |
+| Capability                                                  | Guided Demo                         | Live path                                         |
+| ----------------------------------------------------------- | ----------------------------------- | ------------------------------------------------- |
+| Original business and engineering sources                   | Complete, labeled sample            | Not applicable                                    |
+| Drag, resize, focus, restore, minimize, reopen, reset, undo | Complete                            | Canvas integration pending                        |
+| Personal/Shared layout isolation and host publication       | Local event model complete          | Realtime transport pending                        |
+| Typed Copilot and deterministic fallback                    | Complete                            | Complete when route is reachable                  |
+| GPT‑5.6 structured proposals                                | Optional                            | Optional with API key                             |
+| “Hey Mosaic”                                                | Guided finalized-caption simulation | Live transcription pending                        |
+| Zoom token generation                                       | Not required                        | Complete with credentials                         |
+| Real screen sharing                                         | Not claimed                         | Isolated spike; manual credentialed test required |
 
 ## Architecture
 

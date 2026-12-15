@@ -2,12 +2,7 @@ export type CanvasMode = "personal" | "shared";
 export type Scenario = "business" | "engineering";
 export type TilePriority = "primary" | "secondary" | "context";
 export type TileContentType =
-  | "dashboard"
-  | "spreadsheet"
-  | "presentation"
-  | "code"
-  | "preview"
-  | "logs";
+  "dashboard" | "spreadsheet" | "presentation" | "code" | "preview" | "logs";
 
 export type Tile = {
   id: string;
