@@ -29,7 +29,7 @@ export default function Home() {
             Explore guided demo <ArrowRight size={17} />
           </Link>
           <Link href="/workspace/demo-room">
-            Join live workspace <MonitorUp size={17} />
+            Preview live workspace <MonitorUp size={17} />
           </Link>
         </div>
         <small>No credentials needed for the guided demo</small>

@@ -124,7 +124,9 @@ export function Workspace({ guided = true }: { guided?: boolean }) {
           <i>M</i>
           <b>Mosaic</b>
         </Link>
-        <span className="crumb">Q3 Business Review</span>
+        <span className="crumb">
+          {scenario === "business" ? "Q3 Business Review" : "Engineering Debug"}
+        </span>
         <span className={`status ${guided ? "guided" : "live"}`}>
           {guided ? "Guided demo · sample sources" : "Live workspace preview"}
         </span>

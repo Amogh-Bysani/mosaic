@@ -3,6 +3,10 @@ import OpenAI from "openai";
 import { proposalSchema, validateProposal } from "@/lib/layouts";
 import { deterministicProposal } from "@/lib/copilot";
 import { z } from "zod";
+import { clientKey, createRateLimiter, readJsonBody } from "@/lib/rateLimit";
+
+const finite = z.number();
+const limiter = createRateLimiter({ limit: 20, windowMs: 60_000 });
 const inputSchema = z.object({
   instruction: z.string().min(2).max(600),
   scenario: z.enum(["business", "engineering"]),
@@ -11,21 +15,27 @@ const inputSchema = z.object({
   tiles: z
     .array(
       z.object({
-        id: z.string(),
-        ownerName: z.string(),
-        applicationLabel: z.string(),
-        contentType: z.string(),
-        x: z.number(),
-        y: z.number(),
-        width: z.number(),
-        height: z.number(),
+        id: z.string().min(1).max(64),
+        ownerName: z.string().max(80),
+        applicationLabel: z.string().max(80),
+        contentType: z.string().max(40),
+        x: finite,
+        y: finite,
+        width: finite,
+        height: finite,
       }),
     )
     .min(1)
     .max(4),
 });
 export async function POST(req: Request) {
-  const parsed = inputSchema.safeParse(await req.json().catch(() => null));
+  const limited = limiter(clientKey(req));
+  if (!limited.ok)
+    return NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429, headers: { "retry-after": String(limited.retryAfterSeconds) } },
+    );
+  const parsed = inputSchema.safeParse(await readJsonBody(req));
   if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   const { instruction, scenario, mode, permissions, tiles } = parsed.data;
   const activeTiles = tiles.map((t) => ({
