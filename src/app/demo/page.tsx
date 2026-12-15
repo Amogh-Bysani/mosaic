@@ -1,3 +1,4 @@
 import { Workspace } from "@/components/Workspace";
-export default function Demo(){return <Workspace guided/>}
-
+export default function Demo() {
+  return <Workspace guided />;
+}

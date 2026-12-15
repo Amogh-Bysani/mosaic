@@ -39,8 +39,16 @@ const clone = (tiles: Tile[]) => structuredClone(tiles);
 
 function modeFields(mode: CanvasMode) {
   return mode === "personal"
-    ? { tiles: "personalTiles" as const, history: "personalHistory" as const, focus: "personalFocusSnapshot" as const }
-    : { tiles: "sharedTiles" as const, history: "sharedHistory" as const, focus: "sharedFocusSnapshot" as const };
+    ? {
+        tiles: "personalTiles" as const,
+        history: "personalHistory" as const,
+        focus: "personalFocusSnapshot" as const,
+      }
+    : {
+        tiles: "sharedTiles" as const,
+        history: "sharedHistory" as const,
+        focus: "sharedFocusSnapshot" as const,
+      };
 }
 
 function scopedUpdate(
@@ -95,60 +103,75 @@ export const useWorkspace = create<State>((set, get) => ({
     });
   },
 
-  setMode: (mode) => set((state) => {
-    if (state.mode === mode) return {};
-    const fields = modeFields(mode);
-    return {
-      mode,
-      tiles: clone(state[fields.tiles]),
-      history: state[fields.history],
-      focusSnapshot: state[fields.focus],
-      proposal: undefined,
-    };
-  }),
+  setMode: (mode) =>
+    set((state) => {
+      if (state.mode === mode) return {};
+      const fields = modeFields(mode);
+      return {
+        mode,
+        tiles: clone(state[fields.tiles]),
+        history: state[fields.history],
+        focusSnapshot: state[fields.focus],
+        proposal: undefined,
+      };
+    }),
 
-  updateTile: (id, patch) => set((state) => {
-    const tiles = state.tiles.map((tile) => {
-      if (tile.id !== id) return tile;
-      const next = { ...tile, ...patch };
-      const geometry = normalizeGeometry(next);
-      return { ...next, ...geometry };
-    });
-    return scopedUpdate(state, tiles);
-  }),
+  updateTile: (id, patch) =>
+    set((state) => {
+      const tiles = state.tiles.map((tile) => {
+        if (tile.id !== id) return tile;
+        const next = { ...tile, ...patch };
+        const geometry = normalizeGeometry(next);
+        return { ...next, ...geometry };
+      });
+      return scopedUpdate(state, tiles);
+    }),
 
-  bringForward: (id) => set((state) => {
-    const current = state.tiles.find((tile) => tile.id === id);
-    const max = Math.max(...state.tiles.map((tile) => tile.zIndex));
-    if (!current || current.zIndex === max) return {};
-    return scopedUpdate(
-      state,
-      state.tiles.map((tile) => tile.id === id ? { ...tile, zIndex: Math.min(20, max + 1) } : tile),
-    );
-  }),
+  bringForward: (id) =>
+    set((state) => {
+      const current = state.tiles.find((tile) => tile.id === id);
+      const max = Math.max(...state.tiles.map((tile) => tile.zIndex));
+      if (!current || current.zIndex === max) return {};
+      return scopedUpdate(
+        state,
+        state.tiles.map((tile) =>
+          tile.id === id ? { ...tile, zIndex: Math.min(20, max + 1) } : tile,
+        ),
+      );
+    }),
 
-  focus: (id) => set((state) => scopedUpdate(
-    state,
-    state.tiles.map((tile) => tile.id === id
-      ? { ...tile, x: 0.05, y: 0.06, width: 0.9, height: 0.82, zIndex: 20, minimized: false }
-      : { ...tile, minimized: true }),
-    { focusSnapshot: clone(state.tiles) },
-  )),
+  focus: (id) =>
+    set((state) =>
+      scopedUpdate(
+        state,
+        state.tiles.map((tile) =>
+          tile.id === id
+            ? { ...tile, x: 0.05, y: 0.06, width: 0.9, height: 0.82, zIndex: 20, minimized: false }
+            : { ...tile, minimized: true },
+        ),
+        { focusSnapshot: clone(state.tiles) },
+      ),
+    ),
 
-  restoreFocus: () => set((state) => state.focusSnapshot
-    ? scopedUpdate(state, state.focusSnapshot, { focusSnapshot: undefined })
-    : {}),
+  restoreFocus: () =>
+    set((state) =>
+      state.focusSnapshot
+        ? scopedUpdate(state, state.focusSnapshot, { focusSnapshot: undefined })
+        : {},
+    ),
 
-  reopenTile: (id) => set((state) => scopedUpdate(
-    state,
-    state.tiles.map((tile) => tile.id === id ? { ...tile, minimized: false } : tile),
-  )),
+  reopenTile: (id) =>
+    set((state) =>
+      scopedUpdate(
+        state,
+        state.tiles.map((tile) => (tile.id === id ? { ...tile, minimized: false } : tile)),
+      ),
+    ),
 
-  resetLayout: () => set((state) => scopedUpdate(
-    state,
-    scenarioTiles(state.scenario),
-    { focusSnapshot: undefined },
-  )),
+  resetLayout: () =>
+    set((state) =>
+      scopedUpdate(state, scenarioTiles(state.scenario), { focusSnapshot: undefined }),
+    ),
 
   applyProposal: (proposal, target = get().mode) => {
     if (proposal.actions.some((action) => action.type === "restore")) {
@@ -174,44 +197,60 @@ export const useWorkspace = create<State>((set, get) => ({
         proposal: undefined,
       };
       return state.mode === target
-        ? { ...patch, tiles: clone(next), history: nextHistory, focusSnapshot: undefined, [fields.focus]: undefined }
+        ? {
+            ...patch,
+            tiles: clone(next),
+            history: nextHistory,
+            focusSnapshot: undefined,
+            [fields.focus]: undefined,
+          }
         : patch;
     });
   },
 
   setProposal: (proposal) => set({ proposal }),
 
-  publishSharedLayout: () => set((state) => state.isHost
-    ? { publishedTiles: clone(state.sharedTiles), publishedVersion: state.publishedVersion + 1 }
-    : {}),
+  publishSharedLayout: () =>
+    set((state) =>
+      state.isHost
+        ? { publishedTiles: clone(state.sharedTiles), publishedVersion: state.publishedVersion + 1 }
+        : {},
+    ),
 
-  applyHostLayout: () => set((state) => {
-    const nextHistory = [...state.personalHistory, clone(state.personalTiles)];
-    const patch = {
-      personalTiles: clone(state.publishedTiles),
-      personalHistory: nextHistory,
-      personalFocusSnapshot: undefined,
-    };
-    return state.mode === "personal"
-      ? { ...patch, tiles: clone(state.publishedTiles), history: nextHistory, focusSnapshot: undefined }
-      : patch;
-  }),
+  applyHostLayout: () =>
+    set((state) => {
+      const nextHistory = [...state.personalHistory, clone(state.personalTiles)];
+      const patch = {
+        personalTiles: clone(state.publishedTiles),
+        personalHistory: nextHistory,
+        personalFocusSnapshot: undefined,
+      };
+      return state.mode === "personal"
+        ? {
+            ...patch,
+            tiles: clone(state.publishedTiles),
+            history: nextHistory,
+            focusSnapshot: undefined,
+          }
+        : patch;
+    }),
 
-  undo: () => set((state) => {
-    const previous = state.history.at(-1);
-    if (!previous) return {};
-    const fields = modeFields(state.mode);
-    const history = state.history.slice(0, -1);
-    return {
-      tiles: clone(previous),
-      [fields.tiles]: clone(previous),
-      history,
-      [fields.history]: history,
-      proposal: undefined,
-      focusSnapshot: undefined,
-      [fields.focus]: undefined,
-    };
-  }),
+  undo: () =>
+    set((state) => {
+      const previous = state.history.at(-1);
+      if (!previous) return {};
+      const fields = modeFields(state.mode);
+      const history = state.history.slice(0, -1);
+      return {
+        tiles: clone(previous),
+        [fields.tiles]: clone(previous),
+        history,
+        [fields.history]: history,
+        proposal: undefined,
+        focusSnapshot: undefined,
+        [fields.focus]: undefined,
+      };
+    }),
 }));
 
 export function proposeLocally(instruction: string) {

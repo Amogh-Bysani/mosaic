@@ -39,12 +39,20 @@ describe("workspace store", () => {
 
   it("applies a proposal only after acceptance and resets scenarios", () => {
     const state = useWorkspace.getState();
-    const proposal = deterministicProposal("Make the forecast the main view", state.scenario, state.tiles);
+    const proposal = deterministicProposal(
+      "Make the forecast the main view",
+      state.scenario,
+      state.tiles,
+    );
     expect(useWorkspace.getState().tiles.filter((tile) => tile.minimized)).toHaveLength(0);
     useWorkspace.getState().applyProposal(proposal, "personal");
     expect(useWorkspace.getState().tiles.filter((tile) => tile.minimized)).toHaveLength(2);
     useWorkspace.getState().setScenario("engineering");
-    expect(useWorkspace.getState().tiles.map((tile) => tile.id)).toEqual(["editor", "preview", "logs"]);
+    expect(useWorkspace.getState().tiles.map((tile) => tile.id)).toEqual([
+      "editor",
+      "preview",
+      "logs",
+    ]);
     expect(useWorkspace.getState().history).toHaveLength(0);
   });
 });

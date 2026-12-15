@@ -19,10 +19,15 @@ export function deterministicProposal(
     const proposal = fallbackProposal(requestedScenario, scenarioTiles(requestedScenario));
     return {
       ...proposal,
-      layoutTitle: requestedScenario === "engineering" ? "Switch to engineering debug" : "Switch to business review",
+      layoutTitle:
+        requestedScenario === "engineering"
+          ? "Switch to engineering debug"
+          : "Switch to business review",
       summary: `Switch presets and arrange the ${requestedScenario} sources.`,
       requestedScenario,
-      actions: [{ type: "switch-scenario", description: `Switch to the ${requestedScenario} preset.` }],
+      actions: [
+        { type: "switch-scenario", description: `Switch to the ${requestedScenario} preset.` },
+      ],
     };
   }
 
@@ -38,12 +43,13 @@ export function deterministicProposal(
     };
   }
 
-  const target = tiles.find((tile) =>
-    command.includes(tile.id) ||
-    command.includes(tile.ownerName.toLowerCase()) ||
-    command.includes(tile.applicationLabel.toLowerCase()) ||
-    (command.includes("dashboard") && tile.contentType === "dashboard") ||
-    (command.includes("review deck") && tile.contentType === "presentation"),
+  const target = tiles.find(
+    (tile) =>
+      command.includes(tile.id) ||
+      command.includes(tile.ownerName.toLowerCase()) ||
+      command.includes(tile.applicationLabel.toLowerCase()) ||
+      (command.includes("dashboard") && tile.contentType === "dashboard") ||
+      (command.includes("review deck") && tile.contentType === "presentation"),
   );
 
   if (target && includesAny(command, ["minimize", "hide"])) {
@@ -51,9 +57,16 @@ export function deterministicProposal(
       ...fallbackProposal(scenario, tiles),
       layoutTitle: `Minimize ${target.applicationLabel}`,
       summary: `Keep ${target.applicationLabel} available in the source tray while clearing the canvas.`,
-      rationale: "The source remains one click away and can be reopened without changing other tiles.",
+      rationale:
+        "The source remains one click away and can be reopened without changing other tiles.",
       affectedSources: [target.id],
-      actions: [{ type: "minimize", tileId: target.id, description: `Minimize ${target.applicationLabel}.` }],
+      actions: [
+        {
+          type: "minimize",
+          tileId: target.id,
+          description: `Minimize ${target.applicationLabel}.`,
+        },
+      ],
       tiles: tiles.map((tile) => ({
         ...tile,
         minimized: tile.id === target.id ? true : tile.minimized,
@@ -67,10 +80,16 @@ export function deterministicProposal(
       ...fallbackProposal(scenario, tiles),
       layoutTitle: `Focus ${target.applicationLabel}`,
       summary: `Make ${target.applicationLabel} the main view and move the other sources to the tray.`,
-      rationale: "A single-source focus reduces visual competition while preserving fast restoration.",
+      rationale:
+        "A single-source focus reduces visual competition while preserving fast restoration.",
       affectedSources: tiles.map((tile) => tile.id),
-      actions: [{ type: "focus", tileId: target.id, description: `Focus ${target.applicationLabel}.` }],
-      focusOrder: [target.id, ...tiles.filter((tile) => tile.id !== target.id).map((tile) => tile.id)],
+      actions: [
+        { type: "focus", tileId: target.id, description: `Focus ${target.applicationLabel}.` },
+      ],
+      focusOrder: [
+        target.id,
+        ...tiles.filter((tile) => tile.id !== target.id).map((tile) => tile.id),
+      ],
       tiles: tiles.map((tile) => ({
         id: tile.id,
         x: tile.id === target.id ? 0.05 : tile.x,

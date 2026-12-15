@@ -8,7 +8,12 @@ describe("deterministic Copilot", () => {
     const proposal = deterministicProposal("Make the forecast the main view", "business", tiles);
     expect(proposal.actions[0]).toMatchObject({ type: "focus", tileId: "forecast" });
     expect(tiles.every((tile) => !tile.minimized)).toBe(true);
-    expect(validateProposal(proposal, tiles.map((tile) => tile.id))).toBe(true);
+    expect(
+      validateProposal(
+        proposal,
+        tiles.map((tile) => tile.id),
+      ),
+    ).toBe(true);
   });
 
   it("minimizes the review deck", () => {
@@ -18,7 +23,11 @@ describe("deterministic Copilot", () => {
   });
 
   it("proposes a scenario switch", () => {
-    const proposal = deterministicProposal("Switch to engineering debug", "business", scenarioTiles("business"));
+    const proposal = deterministicProposal(
+      "Switch to engineering debug",
+      "business",
+      scenarioTiles("business"),
+    );
     expect(proposal.requestedScenario).toBe("engineering");
     expect(proposal.tiles.map((tile) => tile.id)).toEqual(["editor", "preview", "logs"]);
   });

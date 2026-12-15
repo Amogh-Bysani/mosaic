@@ -1,4 +1,5 @@
-export type CaptionState = "idle" | "capturing" | "processing" | "proposed" | "applied" | "dismissed";
+export type CaptionState =
+  "idle" | "capturing" | "processing" | "proposed" | "applied" | "dismissed";
 
 export const CAPTION_WORD_LIMIT = 28;
 export const CAPTION_BUFFER_LIMIT = 240;
