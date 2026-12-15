@@ -1,6 +1,5 @@
 allowBuilds:
-  sharp: set this to true or false
-  unrs-resolver: set this to true or false
-ignoredBuiltDependencies:
-  - sharp
-  - unrs-resolver
+  # sharp ships prebuilt binaries; Next.js image optimization works without running its install script.
+  sharp: false
+  # unrs-resolver also ships prebuilt binaries for eslint-plugin-import.
+  unrs-resolver: false
